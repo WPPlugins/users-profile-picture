@@ -4,9 +4,9 @@
 * Plugin URI: http://wordpress.org/plugins/dew-profile-picture/
 * Description: Use the native WP uploader on your user profile page.
 * Author: Dew Technolab
-* Version: 1.0.0
+* Version: 1.0.1
 * Requires at least: 4.9
-* Author URI: http://dewtechnolab.in/
+* Author URI: http://dewtechnolab.com/
 * Text Domain: dew-profile-picture
 */
 class Dew_Profile_Picture {
@@ -46,11 +46,11 @@ class Dew_Profile_Picture {
 	*/
 	public function insert_upload_form() {
 		$user_id = isset( $_GET[ 'user_id' ] ) ? absint( $_GET[ 'user_id' ] ) : 0;
-		if ( $user_id == 0 && IS_PROFILE_PAGE ) {
+		if ( $user_id == 0 && defined( 'IS_PROFILE_PAGE' ) && IS_PROFILE_PAGE == true ) {
 			$current_user = wp_get_current_user();
 			$user_id = $current_user->ID;
 		}
-		$profile_pic = ($user!=='add-new-user') ? get_user_meta($user_id, 'profilepicture', true): false;
+		$profile_pic = get_user_meta($user_id, 'profilepicture', true);
 ?>
 		<table class="form-table fh-profile-upload-options">
 			<tr>
@@ -213,8 +213,11 @@ function dew_profile_img( $user_id, $args = array() ) {
 	$args = wp_parse_args( $args, $defaults );
 	extract( $args ); //todo - get rid of evil extract
 
-	$profile_pic = ($user!=='add-new-user') ? get_user_meta($user_id, 'profilepicture', true): false;
-	$profile = '<img alt="" src="'.esc_url($profile_pic).'" class="avatar avatar-'.$size[0].' photo" height="'.$size[0].'" width="'.$size[0].'">';
+	$Profile = '';
+	$profile_pic = get_user_meta($user_id, 'profilepicture', true);
+	if ($profile_pic) {
+		$profile = '<img alt="" src="'.esc_url($profile_pic).'" class="avatar avatar-'.$size[0].' photo" height="'.$size[0].'" width="'.$size[0].'">';
+	}
 	if ( $echo ) {
 		echo $Profile;
 	} else {

@@ -1,11 +1,12 @@
  User Profile Picture
 
-Contributors: Dew Technolab
+Contributors: dewtechnolab
 Tags: users, user, user profile
 Requires at least: 4.5
-Stable tag: 1.0.0
-Version: 1.0.0
-Tested up to: 4.9
+Stable tag: 1.0.1
+Version: 1.0.1
+Tested up to: 5.2.3
+Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +100,22 @@ Yes, but you'll have to set a new profile image per site. This is currently a li
 
 
 
+= 1.0.1 =
+
+* Fix error
+
+
+
 = 1.0.0 =
 
 * Initial release.
+
+
+
+== Upgrade Notice ==
+
+
+
+= 1.0.1 =
+
+* This version fixes a security related bug.  Upgrade immediately.
