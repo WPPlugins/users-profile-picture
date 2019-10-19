@@ -1,11 +1,11 @@
 <?php
 /*
 * Plugin Name: Users Profile Picture
-* Plugin URI: http://wordpress.org/plugins/dew-profile-picture/
+* Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
 * Description: Use the native WP uploader on your user profile page.
 * Author: Dew Technolab
-* Version: 1.0.1
-* Requires at least: 4.9
+* Version: 1.0.2
+* Requires at least: 4.5
 * Author URI: http://dewtechnolab.com/
 * Text Domain: dew-profile-picture
 */

@@ -1,11 +1,11 @@
  User Profile Picture
 
 Contributors: dewtechnolab
-Tags: users, user, user profile
+Tags: users, user, user profile, avatar
 Requires at least: 4.5
-Stable tag: 1.0.1
-Version: 1.0.1
-Tested up to: 5.2.3
+Stable tag: 1.0.2
+Version: 1.0.2
+Tested up to: 5.2.4
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -34,9 +34,22 @@ Set a custom profile image for a user using the standard WordPress media upload 
 
 
 
-1. Upload `dew-profile-picture` folder to the `/wp-content/plugins/` directory
+Starting with Users Profile Picture consists of just two steps: installing and setting up the shortcode. Users Profile Picture is designed to work with your site’s specific needs, so don’t forget to go through the Users Profile Picture configuration wizard as explained in the ‘after activation’ step!
 
-2. Activate the plugin through the 'Plugins' menu in WordPress
+= INSTALL USER REGISTRATION FROM WITHIN WORDPRESS =
+1. Visit the plugins page within your dashboard and select ‘Add New’;
+2. Search for ‘Users Profile Picture’;
+3. Activate Users Profile Picture from your Plugins page;
+4. Go to ‘after activation’ below.
+
+= INSTALL USER REGISTRATION MANUALLY =
+1. Upload the ‘users-profile-picture’ folder to the /wp-content/plugins/ directory;
+2. Activate the Users Profile Picture plugin through the ‘Plugins’ menu in WordPress;
+3. Go to ‘after activation’ below.
+
+= AFTER ACTIVATION =
+1. Go through the user profile and set up the profile picture for your site;
+2. You’re done!
 
 
 
@@ -100,6 +113,12 @@ Yes, but you'll have to set a new profile image per site. This is currently a li
 
 
 
+= 1.0.2 =
+
+* Change
+
+
+
 = 1.0.1 =
 
 * Fix error
@@ -116,6 +135,6 @@ Yes, but you'll have to set a new profile image per site. This is currently a li
 
 
 
-= 1.0.1 =
+= 1.0.2 =
 
 * This version fixes a security related bug.  Upgrade immediately.
