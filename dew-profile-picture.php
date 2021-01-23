@@ -1,10 +1,10 @@
 <?php
 /*
-* Plugin Name: Users Profile Picture
+* Plugin Name: User Profile Picture
 * Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
 * Description: Use the native WP uploader on your user profile page.
 * Author: Dew Technolab
-* Version: 1.0.2
+* Version: 1.0.3
 * Requires at least: 4.5
 * Author URI: http://dewtechnolab.com/
 * Text Domain: dew-profile-picture
@@ -26,16 +26,16 @@ class Dew_Profile_Picture {
 		$this->plugin_path = plugin_basename( __FILE__ );
 		$this->plugin_url = rtrim( plugin_dir_url(__FILE__), '/' );
 		$this->plugin_dir = rtrim( plugin_dir_path(__FILE__), '/' );
-		add_action( 'show_user_profile', array( &$this, 'insert_upload_form' ) );
-		add_action( 'edit_user_profile', array( &$this, 'insert_upload_form' ) );
-		add_action( 'user_new_form', array( &$this, 'insert_upload_form' ) );
+		add_action( 'show_user_profile', array( $this, 'insert_upload_form' ) );
+		add_action( 'edit_user_profile', array( $this, 'insert_upload_form' ) );
+		add_action( 'user_new_form', array( $this, 'insert_upload_form' ) );
 		//Scripts
-		add_action( 'admin_enqueue_scripts', array( &$this, 'print_media_scripts' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'print_media_scripts' ) );
 		//User update action
-		add_action( 'edit_user_profile_update', array( &$this, 'save_user_profile' ) );
-		add_action( 'personal_options_update', array( &$this, 'save_user_profile' ) );
+		add_action( 'edit_user_profile_update', array( $this, 'save_user_profile' ) );
+		add_action( 'personal_options_update', array( $this, 'save_user_profile' ) );
 		//User Avatar override
-		add_filter( 'get_avatar', array( &$this, 'avatar_override' ), 10, 6 );
+		add_filter( 'get_avatar', array( $this, 'avatar_override' ), 10, 6 );
 	}
 	/* end constructor */
 
@@ -51,7 +51,7 @@ class Dew_Profile_Picture {
 			$user_id = $current_user->ID;
 		}
 		$profile_pic = get_user_meta($user_id, 'profilepicture', true);
-?>
+		?>
 		<table class="form-table fh-profile-upload-options">
 			<tr>
 				<th>
@@ -213,7 +213,7 @@ function dew_profile_img( $user_id, $args = array() ) {
 	$args = wp_parse_args( $args, $defaults );
 	extract( $args ); //todo - get rid of evil extract
 
-	$Profile = '';
+	$profile = '';
 	$profile_pic = get_user_meta($user_id, 'profilepicture', true);
 	if ($profile_pic) {
 		$profile = '<img alt="" src="'.esc_url($profile_pic).'" class="avatar avatar-'.$size[0].' photo" height="'.$size[0].'" width="'.$size[0].'">';

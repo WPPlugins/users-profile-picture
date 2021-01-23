@@ -3,10 +3,10 @@
 Contributors: dewtechnolab
 Tags: users, user, user profile, avatar
 Requires at least: 4.5
-Stable tag: 1.0.2
-Version: 1.0.2
-Tested up to: 5.2.4
-Requires PHP: 5.2.4
+Stable tag: 1.0.3
+Version: 1.0.3
+Tested up to: 5.6
+Requires PHP: 7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,13 @@ Yes, but you'll have to set a new profile image per site. This is currently a li
 
 
 == Changelog ==
+
+
+
+= 1.0.3 =
+ * Added compatibility with PHP version 8.0.
+ * Added compatibility with WordPress version 5.6.
+ * Other minor bug fixes.
 
 
 
