@@ -1,14 +1,14 @@
- User Profile Picture
+=== User Profile Picture ===
 
-Contributors: dewtechnolab
+Contributors: dewtechnolab, dew491212
 Tags: users, user, user profile, avatar
-Requires at least: 4.5
-Stable tag: 1.0.3
-Version: 1.0.3
-Tested up to: 5.6
-Requires PHP: 7.0
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Requires at least: 4.5.0
+Stable tag: 1.0.4
+Version: 1.0.4
+Tested up to: 6.0.2
+Requires PHP: 7.4
+License: GPLv3 or later License
+License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
 
 
@@ -113,6 +113,12 @@ Yes, but you'll have to set a new profile image per site. This is currently a li
 
 
 
+= 1.0.4 =
+ * Added compatibility with WordPress version 6.0.
+ * Other minor bug fixes.
+
+
+
 = 1.0.3 =
  * Added compatibility with PHP version 8.0.
  * Added compatibility with WordPress version 5.6.
@@ -142,6 +148,6 @@ Yes, but you'll have to set a new profile image per site. This is currently a li
 
 
 
-= 1.0.2 =
+= 1.0.4 =
 
-* This version fixes a security related bug.  Upgrade immediately.
+* Added compatibility with WordPress version 6.0.

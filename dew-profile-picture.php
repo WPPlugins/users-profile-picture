@@ -1,14 +1,17 @@
 <?php
-/*
-* Plugin Name: User Profile Picture
-* Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
-* Description: Use the native WP uploader on your user profile page.
-* Author: Dew Technolab
-* Version: 1.0.3
-* Requires at least: 4.5
-* Author URI: http://dewtechnolab.com/
-* Text Domain: dew-profile-picture
-*/
+/**
+ * Plugin Name: User Profile Picture
+ * Description: Use the native WP uploader on your user profile page.
+ * Version: 1.0.4
+ * Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
+ * Author: Dew Technolab
+ * Author URI: http://dewtechnolab.com/
+ * Requires at least: 4.5
+ * Text Domain: dew-profile-picture
+ * Domain Path: /languages
+ * License: GPLv3 or later License
+ * URI: http://www.gnu.org/licenses/gpl-3.0.html
+**/
 class Dew_Profile_Picture {
 	//private
 	private $plugin_url = '';
