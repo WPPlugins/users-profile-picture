@@ -1,10 +1,10 @@
-=== User Profile Picture – Custom Local Avatars ===
+=== User Profile Picture - Custom Local Avatars ===
 
 Contributors: dewtechnolab, dew491212
 Tags: profile picture, avatar, custom avatar, local avatar, user avatar
 Requires at least: 4.5
-Stable tag: 1.0.8
-Version: 1.0.8
+Stable tag: 1.0.9
+Version: 1.0.9
 Tested up to: 7.1
 Requires PHP: 7.4
 License: GPLv3 or later
@@ -96,6 +96,10 @@ Ask in the [support forum](https://wordpress.org/support/plugin/users-profile-pi
 
 
 
+= 1.0.9 =
+
+* Fix: The plugin name showed an unreadable character instead of the dash on the Plugins screen.
+
 = 1.0.8 =
 
 * Added: A short, dismissible review request on the user screens (two weeks after first use) and a "Leave a review" link on the Plugins screen.
@@ -159,6 +163,10 @@ Ask in the [support forum](https://wordpress.org/support/plugin/users-profile-pi
 == Upgrade Notice ==
 
 
+
+= 1.0.9 =
+
+* Fixes the plugin name showing an unreadable character. Profile pictures work exactly as before.
 
 = 1.0.8 =
 

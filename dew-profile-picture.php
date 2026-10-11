@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: User Profile Picture – Custom Local Avatars
+ * Plugin Name: User Profile Picture - Custom Local Avatars
  * Description: Replace Gravatar with a custom profile picture from the Media Library, shown wherever WordPress displays avatars.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
  * Author: Dew Technolab
  * Author URI: http://dewtechnolab.com/
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Dew_Profile_Picture {
 	// Plugin version, used to bust browser caches when the script changes
-	const VERSION = '1.0.8';
+	const VERSION = '1.0.9';
 
 	// Where the review request and the plugins-screen link send people
 	const REVIEW_URL = 'https://wordpress.org/support/plugin/users-profile-picture/reviews/#new-post';
