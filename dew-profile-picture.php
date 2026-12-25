@@ -2,7 +2,7 @@
 /**
  * Plugin Name: User Profile Picture - Custom Local Avatars
  * Description: Replace Gravatar with a custom profile picture from the Media Library, shown wherever WordPress displays avatars.
- * Version: 1.0.9
+ * Version: 1.0.10
  * Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
  * Author: Dew Technolab
  * Author URI: http://dewtechnolab.com/
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Dew_Profile_Picture {
 	// Plugin version, used to bust browser caches when the script changes
-	const VERSION = '1.0.9';
+	const VERSION = '1.0.10';
 
 	// Where the review request and the plugins-screen link send people
 	const REVIEW_URL = 'https://wordpress.org/support/plugin/users-profile-picture/reviews/#new-post';
@@ -51,6 +51,8 @@ class Dew_Profile_Picture {
 		add_action( 'user_register', array( $this, 'save_new_user_profile' ) );
 		//User Avatar override
 		add_filter( 'get_avatar', array( $this, 'avatar_override' ), 10, 6 );
+		// Avatar URL for get_avatar_url() / get_avatar_data() callers (REST API, WPGraphQL, Elementor, block editor)
+		add_filter( 'pre_get_avatar_data', array( $this, 'avatar_data_override' ), 10, 2 );
 		// Review request (profile screens only) and plugins-screen link
 		add_action( 'admin_notices', array( $this, 'review_notice' ) );
 		add_action( 'admin_init', array( $this, 'handle_review_notice' ) );
@@ -160,6 +162,7 @@ class Dew_Profile_Picture {
 				<td>
 					<input type="button" data-id="dew_image_id" data-src="dew-img" class="button dew-image" name="dew_image" id="dew-image" value="<?php esc_attr_e( 'Upload', 'users-profile-picture' ); ?>" />
 					<input type="hidden" class="button" name="dew_image_id" id="dew_image_id" value="<?php echo !empty($profile_pic) ? esc_url($profile_pic) : ''; ?>" />
+					<input type="button" data-id="dew_image_id" data-src="dew-img" data-placeholder="<?php echo esc_url( $this->get_plugin_url( 'img/placeholder.png' ) ); ?>" class="button dew-image-remove" id="dew-image-remove" value="<?php esc_attr_e( 'Remove', 'users-profile-picture' ); ?>"<?php echo empty( $profile_pic ) ? ' style="display: none;"' : ''; ?> />
 					<img id="dew-img" src="<?php echo esc_url( ! empty( $profile_pic ) ? $profile_pic : $this->get_plugin_url( 'img/placeholder.png' ) ); ?>" alt="" style="max-width: 100px; max-height: 100px;"/>
 				</td>
 			</tr>
@@ -285,9 +288,15 @@ class Dew_Profile_Picture {
 		//Get custom filter classes
 		$classes = (array)apply_filters( 'dpp_avatar_classes', $classes );
 
-		// Keep the lazy-loading hints WordPress computed for this image
+		// Keep the lazy-loading hints WordPress computed for this image, and its own height/width when they differ from the size
+		$extra_attr = isset( $args['extra_attr'] ) && is_string( $args['extra_attr'] ) ? trim( $args['extra_attr'] ) : '';
 		$attr = array( 'alt' => $alt, 'class' => implode( ' ', $classes ) );
 		foreach ( array( 'loading', 'decoding', 'fetchpriority' ) as $key ) {
+			if ( ! empty( $args[ $key ] ) && ! preg_match( '/\b' . $key . '\s*=/', $extra_attr ) ) {
+				$attr[ $key ] = $args[ $key ];
+			}
+		}
+		foreach ( array( 'height', 'width' ) as $key ) {
 			if ( ! empty( $args[ $key ] ) ) {
 				$attr[ $key ] = $args[ $key ];
 			}
@@ -301,8 +310,39 @@ class Dew_Profile_Picture {
 		 );
 
 		if ( ! $custom_avatar ) return $avatar;
+		// Attributes such as the Avatar block's border style: passed unescaped, as core's get_avatar() prints them
+		if ( '' !== $extra_attr ) {
+			$custom_avatar = substr( $custom_avatar, 0, -1 ) . ' ' . $extra_attr . '>';
+		}
 		return $custom_avatar;
 	} //end avatar_override
+
+	/**
+	* avatar_data_override()
+	*
+	* Gives the profile picture URL to code that asks for avatar data or a URL instead of the <img> tag
+	* (get_avatar_url(), get_avatar_data(), rest_get_avatar_urls()), which never runs the get_avatar filter.
+	*
+	* @param array $args        Arguments passed to get_avatar_data(), after processing.
+	* @param mixed $id_or_email Value passed to get_avatar_data().
+	* @return array
+	**/
+	public function avatar_data_override( $args, $id_or_email ) {
+		global $pagenow;
+		if ( 'options-discussion.php' == $pagenow ) return $args; //Stop overriding gravatars on options-discussion page
+		if ( ! empty( $args['force_default'] ) ) return $args;
+
+		$user = $this->get_avatar_user( $id_or_email );
+		if ( ! $user ) return $args;
+
+		$profile_pic = get_user_meta( $user->ID, 'profilepicture', true );
+		if ( ! $profile_pic ) return $args;
+
+		// Core returns early once a URL is set; esc_url() is applied by whoever prints it.
+		$args['url']          = $profile_pic;
+		$args['found_avatar'] = true;
+		return $args;
+	} //end avatar_data_override
 
 	/**
 	* get_avatar_user()
@@ -350,7 +390,8 @@ function dew_pp_instantiate() {
 * Adds a profile image
 *
 @param $user_id INT - The user ID for the user to retrieve the image for
-@param $args array - 'size' (array( width, height ), a number or a named size), 'attr' (img attributes), 'echo'
+@param $args array - 'size' (array( width, height ), a number or a named size), 'attr' (img attributes: alt, class,
+	height, width, loading, decoding, fetchpriority), 'echo'
 */
 function dew_profile_img( $user_id, $args = array() ) {
 
@@ -369,8 +410,10 @@ function dew_profile_img( $user_id, $args = array() ) {
 		$size = is_numeric( $size ) ? absint( $size ) : 96;
 		$attr = is_array( $args['attr'] ) ? $args['attr'] : array();
 		$attr = wp_parse_args( $attr, array( 'alt' => '', 'class' => 'avatar avatar-' . $size . ' photo' ) );
+		$height = ! empty( $attr['height'] ) ? absint( $attr['height'] ) : $size;
+		$width  = ! empty( $attr['width'] ) ? absint( $attr['width'] ) : $size;
 
-		$profile = '<img alt="' . esc_attr( $attr['alt'] ) . '" src="' . esc_url( $profile_pic ) . '" class="' . esc_attr( $attr['class'] ) . '" height="' . $size . '" width="' . $size . '"';
+		$profile = '<img alt="' . esc_attr( $attr['alt'] ) . '" src="' . esc_url( $profile_pic ) . '" class="' . esc_attr( $attr['class'] ) . '" height="' . $height . '" width="' . $width . '"';
 		foreach ( array( 'loading', 'decoding', 'fetchpriority' ) as $key ) {
 			if ( ! empty( $attr[ $key ] ) ) {
 				$profile .= ' ' . $key . '="' . esc_attr( $attr[ $key ] ) . '"';

@@ -3,8 +3,8 @@
 Contributors: dewtechnolab, dew491212
 Tags: profile picture, avatar, custom avatar, local avatar, user avatar
 Requires at least: 4.5
-Stable tag: 1.0.9
-Version: 1.0.9
+Stable tag: 1.0.10
+Version: 1.0.10
 Tested up to: 7.1
 Requires PHP: 7.4
 License: GPLv3 or later
@@ -16,12 +16,14 @@ Replace Gravatar with a custom profile picture from your Media Library, shown ev
 
 **User Profile Picture** gives any user a custom profile picture, a local avatar chosen from the WordPress Media Library, instead of their Gravatar.
 
-Choose the picture on the user's profile screen with the standard WordPress media uploader. From then on it appears everywhere WordPress shows that user's avatar: comments, author boxes, the admin toolbar, the Users list, and any theme or plugin that uses `get_avatar()`.
+Choose the picture on the user's profile screen with the standard WordPress media uploader. From then on it appears everywhere WordPress shows that user's avatar: comments, author boxes, the admin toolbar, the Users list, the Avatar block, the REST API, and any theme or plugin that uses `get_avatar()` or `get_avatar_url()`, such as page builder author boxes and GraphQL APIs.
 
 = Features =
 
 * Custom profile picture for any user, chosen or uploaded with the native WordPress media uploader.
-* Shown everywhere avatars appear: comments, post authors, the admin toolbar, the Users screen, and themes and plugins that call `get_avatar()`.
+* Shown everywhere avatars appear: comments, post authors, the admin toolbar, the Users screen, the Avatar and Post Author blocks, and themes and plugins that call `get_avatar()` or `get_avatar_url()`.
+* Avatar URLs in the REST API (`avatar_urls`) and in plugins that ask for the avatar URL, such as page builder widgets and GraphQL APIs, use the custom picture too.
+* Remove the picture with one click to go back to the Gravatar.
 * Pictures are served from your own site, so users don't need a Gravatar account.
 * Users without a custom picture keep their Gravatar or your default avatar.
 * Keeps the size, alt text, CSS classes and lazy loading your theme asks for.
@@ -36,9 +38,13 @@ Choose the picture on the user's profile screen with the standard WordPress medi
 2. Under **Profile Picture**, click **Upload** and choose or upload an image.
 3. Click **Update Profile**. The picture now replaces that user's Gravatar across your site.
 
+To go back to the Gravatar, click **Remove** under the picture and then **Update Profile**.
+
 Profile pictures are set by administrators (users who can edit other users), for any user including themselves.
 
 Like the plugin? Please consider [leaving a review](https://wordpress.org/support/plugin/users-profile-picture/reviews/#new-post). It helps other people find it.
+
+Built and maintained by [Divyesh Ghediya](https://divyeshghediya.dev/) – [read the case study](https://divyeshghediya.dev/portfolio/users-profile-picture/).
 
 == Installation ==
 
@@ -65,7 +71,11 @@ Administrators, and other users who can edit users. They can set a picture for a
 
 = Where is the picture shown? =
 
-Everywhere WordPress shows that user's avatar: comments, author boxes, the admin toolbar, the Users list, and themes and plugins that use the standard `get_avatar()` function.
+Everywhere WordPress shows that user's avatar: comments, author boxes, the admin toolbar, the Users list, the Avatar block, and themes and plugins that use the standard `get_avatar()` or `get_avatar_url()` functions. The REST API's `avatar_urls` and plugins that read the avatar URL (page builder widgets, GraphQL APIs) get the custom picture as well.
+
+= How do I remove a profile picture? =
+
+Open the user's profile, click **Remove** under the picture and click **Update Profile**. The user gets their Gravatar or the default avatar again.
 
 = Do users still need Gravatar? =
 
@@ -95,6 +105,12 @@ Ask in the [support forum](https://wordpress.org/support/plugin/users-profile-pi
 == Changelog ==
 
 
+
+= 1.0.10 =
+
+* Fix: The profile picture is now also used by code that asks for the avatar URL instead of the image (`get_avatar_url()` and `get_avatar_data()`): the REST API `avatar_urls`, page builder author boxes and profile picture tags, GraphQL APIs and the block editor showed the Gravatar.
+* Fix: The Avatar block's border and rounded corners were lost on profile pictures. Extra image attributes, height and width passed to `get_avatar()` are now kept.
+* Added: A "Remove" button under the profile picture to go back to the Gravatar.
 
 = 1.0.9 =
 
@@ -163,6 +179,10 @@ Ask in the [support forum](https://wordpress.org/support/plugin/users-profile-pi
 == Upgrade Notice ==
 
 
+
+= 1.0.10 =
+
+* Profile pictures now show in the REST API, page builders, GraphQL APIs and the Avatar block, and can be removed with one click.
 
 = 1.0.9 =
 
