@@ -2,7 +2,7 @@
 /**
  * Plugin Name: User Profile Picture - Custom Local Avatars
  * Description: Replace Gravatar with a custom profile picture from the Media Library, shown wherever WordPress displays avatars.
- * Version: 1.0.10
+ * Version: 1.1.0
  * Plugin URI: http://dewtechnolab.com/project/user-profile-picture-plugin/
  * Author: Dew Technolab
  * Author URI: http://dewtechnolab.com/
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Dew_Profile_Picture {
 	// Plugin version, used to bust browser caches when the script changes
-	const VERSION = '1.0.10';
+	const VERSION = '1.1.0';
 
 	// Where the review request and the plugins-screen link send people
 	const REVIEW_URL = 'https://wordpress.org/support/plugin/users-profile-picture/reviews/#new-post';
@@ -236,6 +236,9 @@ class Dew_Profile_Picture {
 		$profile_pic = esc_url_raw( wp_unslash( $_POST['dew_image_id'] ), array( 'http', 'https' ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		update_user_meta( $user_id, 'profilepicture', $profile_pic );
+		if ( '' === $profile_pic ) {
+			delete_user_meta( $user_id, '_dew_pp_attachment' );
+		}
 	} //end save_user_profile
 
 	/**
@@ -339,7 +342,10 @@ class Dew_Profile_Picture {
 		if ( ! $profile_pic ) return $args;
 
 		// Core returns early once a URL is set; esc_url() is applied by whoever prints it.
-		$args['url']          = $profile_pic;
+		// A Media Library picture is given at the requested size (REST avatar_urls asks for 24, 48 and 96).
+		$size                 = isset( $args['size'] ) ? absint( $args['size'] ) : 96;
+		$sized                = dew_pp_get_picture_src( $user->ID, $size ? $size : 96, $profile_pic );
+		$args['url']          = $sized['src'];
 		$args['found_avatar'] = true;
 		return $args;
 	} //end avatar_data_override
@@ -413,7 +419,14 @@ function dew_profile_img( $user_id, $args = array() ) {
 		$height = ! empty( $attr['height'] ) ? absint( $attr['height'] ) : $size;
 		$width  = ! empty( $attr['width'] ) ? absint( $attr['width'] ) : $size;
 
-		$profile = '<img alt="' . esc_attr( $attr['alt'] ) . '" src="' . esc_url( $profile_pic ) . '" class="' . esc_attr( $attr['class'] ) . '" height="' . $height . '" width="' . $width . '"';
+		// A Media Library picture is shown as a resized copy (since 1.1.0); other URLs as they are.
+		$sized = dew_pp_get_picture_src( $user_id, max( $size, $height, $width ), $profile_pic );
+
+		$profile = '<img alt="' . esc_attr( $attr['alt'] ) . '" src="' . esc_url( $sized['src'] ) . '"';
+		if ( '' !== $sized['src2x'] ) {
+			$profile .= ' srcset="' . esc_url( $sized['src2x'] ) . ' 2x"';
+		}
+		$profile .= ' class="' . esc_attr( $attr['class'] ) . '" height="' . $height . '" width="' . $width . '"';
 		foreach ( array( 'loading', 'decoding', 'fetchpriority' ) as $key ) {
 			if ( ! empty( $attr[ $key ] ) ) {
 				$profile .= ' ' . $key . '="' . esc_attr( $attr[ $key ] ) . '"';
@@ -427,3 +440,76 @@ function dew_profile_img( $user_id, $args = array() ) {
 		return $profile;
 	}
 } //end dew_profile_img
+
+/**
+ * The Media Library image behind a user's picture, or 0 (an external URL, or a file that is no longer an image
+ * attachment).
+ *
+ * The URL in `profilepicture` stays the stored value. The attachment is looked up once and cached in the user meta
+ * `_dew_pp_attachment` (`url`, `id`); the cache is rebuilt whenever `profilepicture` no longer matches its `url`, so it
+ * follows changes made by other code, and existing pictures get their attachment on first use.
+ *
+ * @since 1.1.0
+ *
+ * @param int         $user_id     User ID.
+ * @param string|null $profile_pic The user's `profilepicture` value, when the caller already has it.
+ * @return int Attachment ID, or 0.
+ */
+function dew_pp_get_attachment_id( $user_id, $profile_pic = null ) {
+	$user_id     = absint( $user_id );
+	$profile_pic = null === $profile_pic ? (string) get_user_meta( $user_id, 'profilepicture', true ) : (string) $profile_pic;
+	if ( ! $user_id || '' === $profile_pic ) {
+		return 0;
+	}
+
+	$cached = get_user_meta( $user_id, '_dew_pp_attachment', true );
+	if ( is_array( $cached ) && isset( $cached['url'], $cached['id'] ) && $cached['url'] === $profile_pic ) {
+		return absint( $cached['id'] );
+	}
+
+	$attachment_id = absint( attachment_url_to_postid( $profile_pic ) );
+	if ( $attachment_id && ! wp_attachment_is_image( $attachment_id ) ) {
+		$attachment_id = 0;
+	}
+	update_user_meta( $user_id, '_dew_pp_attachment', array( 'url' => $profile_pic, 'id' => $attachment_id ) );
+
+	return $attachment_id;
+}
+
+/**
+ * The picture's URL for a display size, and a 2x URL for high-density screens when the Media Library has one.
+ *
+ * Uses the smallest generated size that covers the display size with the same shape (for a square avatar, usually the
+ * cropped thumbnail), and falls back to the stored URL for external pictures or when no generated size fits.
+ *
+ * @since 1.1.0
+ *
+ * @param int         $user_id     User ID.
+ * @param int         $px          Display size in pixels.
+ * @param string|null $profile_pic The user's `profilepicture` value, when the caller already has it.
+ * @return array { @type string $src URL. @type string $src2x URL for 2x screens, or ''. }
+ */
+function dew_pp_get_picture_src( $user_id, $px, $profile_pic = null ) {
+	$profile_pic = null === $profile_pic ? (string) get_user_meta( $user_id, 'profilepicture', true ) : (string) $profile_pic;
+	$result      = array( 'src' => $profile_pic, 'src2x' => '' );
+	$px          = max( 1, absint( $px ) );
+
+	$attachment_id = dew_pp_get_attachment_id( $user_id, $profile_pic );
+	if ( ! $attachment_id ) {
+		return $result;
+	}
+
+	$image = wp_get_attachment_image_src( $attachment_id, array( $px, $px ) );
+	if ( ! $image || empty( $image[0] ) || empty( $image[3] ) ) {
+		return $result; // No generated size fits (or the file is gone): keep the stored URL, as before 1.1.0.
+	}
+	$result['src'] = $image[0];
+
+	// Only a generated size of the same shape: the full image would look different from the 1x copy.
+	$image2x = wp_get_attachment_image_src( $attachment_id, array( 2 * $px, 2 * $px ) );
+	if ( $image2x && ! empty( $image2x[3] ) && $image2x[0] !== $image[0] ) {
+		$result['src2x'] = $image2x[0];
+	}
+
+	return $result;
+}
